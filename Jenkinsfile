@@ -2,60 +2,62 @@ pipeline {
     agent any
 
     environment {
+        GITHUB_REPO_URL = 'https://github.com/26310501009-cmd/https-github.com-ten-tai-khoan-quan-ly-nha-tro.git'
         APP_NAME = 'quan-ly-nha-tro'
-        RELEASE_DIR = '/opt/staging/quan-ly-nha-tro/releases' // Hoặc đường dẫn thư mục staging trên máy bạn
     }
 
     stages {
         stage('Checkout') {
             steps {
-                checkout scm
+                echo "Dang checkout ma nguon tu: ${env.GITHUB_REPO_URL}"
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: '*/main']],
+                    userRemoteConfigs: [[
+                        credentialsId: 'github-https',
+                        url: 'https://github.com/26310501009-cmd/https-github.com-ten-tai-khoan-quan-ly-nha-tro.git'
+                    ]]
+                ])
             }
         }
 
         stage('Build') {
             steps {
-                // Thay lệnh dưới bằng lệnh build thực tế của dự án (ví dụ: mvn -B package -DskipTests, npm ci, dotnet build...)
-                sh '<lệnh build theo ngôn ngữ ứng dụng>'
+                echo 'Tam bo qua stage Build de kiem tra Checkout'
             }
         }
 
         stage('Test') {
             steps {
-                // Thay bằng lệnh chạy tối thiểu 5 unit test và xuất báo cáo JUnit XML (hoặc kết quả test tương đương)
-                sh '<lệnh chạy test và xuất báo cáo XML>'
+                echo 'Tam bo qua stage Test de kiem tra Checkout'
             }
         }
 
         stage('Package') {
             steps {
-                // Đóng gói artifact gắn số build ${BUILD_NUMBER}
-                sh '<lệnh đóng gói thành app-${BUILD_NUMBER}.zip hoặc .jar/.tar.gz>'
-                archiveArtifacts artifacts: "app-${BUILD_NUMBER}.*", fingerprint: true
+                echo 'Tam bo qua stage Package'
             }
         }
 
         stage('Deploy') {
             steps {
-                // Script đưa gói vào releases/${BUILD_NUMBER}, cập nhật bản hiện hành và khởi động lại ứng dụng (cổng khác cổng Jenkins)
-                sh "chmod +x ./scripts/deploy.sh && ./scripts/deploy.sh ${BUILD_NUMBER}"
+                echo 'Tam bo qua stage Deploy'
             }
         }
 
         stage('Smoke test') {
             steps {
-                // Script gọi endpoint kiểm tra sức khỏe (health check); thoát mã lỗi != 0 nếu thất bại để pipeline báo đỏ
-                sh "chmod +x ./scripts/smoke.sh && ./scripts/smoke.sh"
+                echo 'Tam bo qua stage Smoke test'
             }
         }
     }
 
     post {
-        always {
-            junit allowEmptyResults: true, testResults: '**/test-results/*.xml'
+        success {
+            echo "Checkout thanh cong repo ${env.GITHUB_REPO_URL} o build #${BUILD_NUMBER}."
         }
         failure {
-            echo "Pipeline thất bại ở build #${BUILD_NUMBER}. Kiểm tra Console Output và Test Result."
+            echo "Build #${BUILD_NUMBER} that bai cho repo ${env.GITHUB_REPO_URL}. Kiem tra Console Output."
         }
     }
 }
