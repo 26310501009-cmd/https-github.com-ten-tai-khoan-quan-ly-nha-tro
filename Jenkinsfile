@@ -23,13 +23,11 @@ pipeline {
 
         stage('Build') {
             steps {
-                bat '''
-                    python --version
-                    if not exist .venv python -m venv .venv
-                    call .venv\\Scripts\\activate.bat
-                    python -m pip install --upgrade pip
-                    if exist requirements.txt pip install -r requirements.txt
-                '''
+        bat '''
+            python --version
+            python -m pip --version
+            if exist requirements.txt python -m pip install --user -r requirements.txt
+        '''
             }
         }
 
