@@ -23,7 +23,13 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Tam bo qua stage Build de kiem tra Checkout'
+                bat '''
+                    python --version
+                    if not exist .venv python -m venv .venv
+                    call .venv\\Scripts\\activate.bat
+                    python -m pip install --upgrade pip
+                    if exist requirements.txt pip install -r requirements.txt
+                '''
             }
         }
 
